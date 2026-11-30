@@ -12,6 +12,17 @@ export type PaymentDisplayDetail = {
   key: SubmissionEventTypes.PaymentDisplayDetailKey
 }
 
+/**
+ * A payment detail that can be displayed (or mapped) for a payment type. This
+ * is the single place the `label` for a `key` is defined, so labels shown for a
+ * payment match the labels offered when mapping to a payment detail.
+ */
+export type PaymentDisplayDetailDefinition = {
+  /** A unique key across payment providers to identify the detail */
+  key: SubmissionEventTypes.PaymentDisplayDetailKey
+  label: string
+}
+
 export type PaymentDisplayDetailsResult = {
   amount: {
     value: number
@@ -39,6 +50,11 @@ export type PaymentFailureDetail = {
 export interface PaymentProvider<
   T extends SubmissionTypes.FormSubmissionPayment,
 > {
+  /**
+   * Every payment detail this provider can display, in the order they should be
+   * offered. Used to build the labels in `getDisplayDetails`.
+   */
+  displayDetailDefinitions: PaymentDisplayDetailDefinition[]
   getFormStorePayment(formSubmissionPayment: T): FormStorePayment
   getDisplayDetails(
     formSubmissionPayment: T,

@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Added
 
 - Stripe support to `paymentService` display details and form store payment
+- `paymentService.getDisplayDetailDefinitions()` and `paymentService.getAllDisplayDetailDefinitions()` to retrieve the payment details (and their labels) that can be displayed or mapped for a payment type
 
 ## [10.3.0] - 2026-11-17
 

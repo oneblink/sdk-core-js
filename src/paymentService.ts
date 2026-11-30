@@ -15,10 +15,13 @@ import {
   ParseDayOnlyDate,
   StartOfDay,
 } from './conditionalLogicService/types.js'
-import getPaymentProvider from './paymentService/getPaymentProvider.js'
+import getPaymentProvider, {
+  getAllPaymentProviders,
+} from './paymentService/getPaymentProvider.js'
 import type {
   FormStorePayment,
   PaymentDisplayDetail,
+  PaymentDisplayDetailDefinition,
   PaymentDisplayFormatters,
   PaymentDisplayDetailsResult,
   PaymentFailureDetail,
@@ -27,6 +30,7 @@ import type {
 export {
   FormStorePayment,
   PaymentDisplayDetail,
+  PaymentDisplayDetailDefinition,
   PaymentDisplayDetailsResult,
   PaymentDisplayFormatters,
   PaymentFailureDetail,
@@ -256,6 +260,47 @@ function resolvePaymentEventAmount({
       )
     }
   }
+}
+
+/**
+ * Retrieve every payment detail (and its label) that can be displayed or mapped
+ * for a payment type. The labels are the same labels used by
+ * `getDisplayDetailsFromFormSubmissionPayment()`.
+ *
+ * #### Example
+ *
+ * ```js
+ * const definitions = paymentService.getDisplayDetailDefinitions('STRIPE')
+ * // [{ key: 'STRIPE_PAYMENT_INTENT_ID', label: 'Payment Intent ID' }, ...]
+ * ```
+ *
+ * @param type
+ * @returns
+ */
+export function getDisplayDetailDefinitions(
+  type: SubmissionTypes.FormSubmissionPayment['type'],
+): PaymentDisplayDetailDefinition[] {
+  return getPaymentProvider(type).displayDetailDefinitions
+}
+
+/**
+ * Retrieve every payment detail (and its label) that can be displayed or mapped
+ * for all payment types. Useful for validating the key of a payment detail.
+ *
+ * #### Example
+ *
+ * ```js
+ * const keys = paymentService
+ *   .getAllDisplayDetailDefinitions()
+ *   .map(({ key }) => key)
+ * ```
+ *
+ * @returns
+ */
+export function getAllDisplayDetailDefinitions(): PaymentDisplayDetailDefinition[] {
+  return getAllPaymentProviders().flatMap(
+    (paymentProvider) => paymentProvider.displayDetailDefinitions,
+  )
 }
 
 /**
