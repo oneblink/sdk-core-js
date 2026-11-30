@@ -320,6 +320,7 @@ const stripeFormSubmissionPayment: Extract<
         status: 'succeeded',
         latest_charge: {
           id: 'ch_test_123',
+          receipt_number: '1234-5678',
           object: 'charge',
           amount: 12345,
           created: 1726056000,
@@ -342,6 +343,26 @@ describe('getDisplayDetailsFromFormSubmissionPayment', () => {
     formatCurrency: (amount: number) => `$${amount.toFixed(2)}`,
     formatDateTime: () => '11/09/2024 12:00:00 PM',
     formatDate: () => '11/09/2024',
+  }
+
+  /**
+   * Every detail displayed for a payment must be offered (with the same label)
+   * by the definitions used when mapping to a payment detail.
+   */
+  const expectLabelsToMatchDefinitions = (
+    formSubmissionPayment: SubmissionTypes.FormSubmissionPayment,
+  ) => {
+    const details = paymentService.getDisplayDetailsFromFormSubmissionPayment(
+      formSubmissionPayment,
+      formatters,
+    )
+    const definitions = paymentService.getDisplayDetailDefinitions(
+      formSubmissionPayment.type,
+    )
+    expect(details?.paymentDisplayDetails.length).toBeGreaterThan(0)
+    for (const { key, label } of details?.paymentDisplayDetails ?? []) {
+      expect(definitions).toContainEqual({ key, label })
+    }
   }
 
   describe('NSW Gov Pay', () => {
@@ -386,6 +407,10 @@ describe('getDisplayDetailsFromFormSubmissionPayment', () => {
         formatters,
       )
       expect(details).toMatchSnapshot()
+    })
+
+    it('uses the labels from the display detail definitions', () => {
+      expectLabelsToMatchDefinitions(formSubmissionPayment)
     })
 
     it('using BPAY', () => {
@@ -448,6 +473,10 @@ describe('getDisplayDetailsFromFormSubmissionPayment', () => {
       )
       expect(details).toMatchSnapshot()
     })
+
+    it('uses the labels from the display detail definitions', () => {
+      expectLabelsToMatchDefinitions(formSubmissionPayment)
+    })
   })
   describe('CP Pay', () => {
     const formSubmissionPaymentv1: SubmissionTypes.FormSubmissionPayment = {
@@ -506,6 +535,11 @@ describe('getDisplayDetailsFromFormSubmissionPayment', () => {
       )
       expect(details).toMatchSnapshot()
     })
+
+    it('uses the labels from the display detail definitions', () => {
+      expectLabelsToMatchDefinitions(formSubmissionPaymentv1)
+      expectLabelsToMatchDefinitions(formSubmissionPaymentv2)
+    })
   })
 
   describe('Westpac', () => {
@@ -543,6 +577,10 @@ describe('getDisplayDetailsFromFormSubmissionPayment', () => {
       )
       expect(details).toMatchSnapshot()
     })
+
+    it('uses the labels from the display detail definitions', () => {
+      expectLabelsToMatchDefinitions(formSubmissionPayment)
+    })
   })
 
   describe('Stripe', () => {
@@ -552,6 +590,43 @@ describe('getDisplayDetailsFromFormSubmissionPayment', () => {
         formatters,
       )
       expect(details).toMatchSnapshot()
+    })
+
+    it('uses the labels from the display detail definitions', () => {
+      expectLabelsToMatchDefinitions(stripeFormSubmissionPayment)
+    })
+
+    it('uses the time the card was charged for the charged date time', () => {
+      const paymentTransaction = stripeFormSubmissionPayment.paymentTransaction
+      const checkoutSession = paymentTransaction?.checkoutSession
+      if (!paymentTransaction || !checkoutSession?.payment_intent) {
+        throw new Error('Expected Stripe checkoutSession')
+      }
+      const chargedCreated = checkoutSession.created + 60
+      const details = paymentService.getDisplayDetailsFromFormSubmissionPayment(
+        {
+          ...stripeFormSubmissionPayment,
+          paymentTransaction: {
+            ...paymentTransaction,
+            checkoutSession: {
+              ...checkoutSession,
+              payment_intent: {
+                ...checkoutSession.payment_intent,
+                latest_charge: {
+                  ...checkoutSession.payment_intent.latest_charge,
+                  created: chargedCreated,
+                },
+              },
+            },
+          },
+        },
+        // Echo the date so the assertion can check the exact time used
+        { ...formatters, formatDateTime: (value: string) => value },
+      )
+      const chargedValue = details?.paymentDisplayDetails.find(
+        ({ key }) => key === 'STRIPE_CHARGED_DATE_TIME',
+      )?.value
+      expect(chargedValue).toBe(new Date(chargedCreated * 1000).toISOString())
     })
 
     it('omits optional details missing from the Checkout Session', () => {
@@ -581,10 +656,11 @@ describe('getDisplayDetailsFromFormSubmissionPayment', () => {
         formatters,
       )
       expect(details?.paymentDisplayDetails.map(({ key }) => key)).toEqual([
-        'STRIPE_CHECKOUT_SESSION_ID',
         'STRIPE_PAYMENT_INTENT_ID',
+        'STRIPE_RECEIPT_NUMBER',
         'STRIPE_AMOUNT',
         'STRIPE_CREATED_DATE_TIME',
+        'STRIPE_CHARGED_DATE_TIME',
       ])
     })
 
@@ -602,6 +678,56 @@ describe('getDisplayDetailsFromFormSubmissionPayment', () => {
       )
       expect(details).toBeUndefined()
     })
+  })
+})
+
+describe('getDisplayDetailDefinitions', () => {
+  const paymentTypes: Array<SubmissionTypes.FormSubmissionPayment['type']> = [
+    'CP_PAY',
+    'BPOINT',
+    'WESTPAC_QUICK_STREAM',
+    'NSW_GOV_PAY',
+    'STRIPE',
+  ]
+
+  it.each(paymentTypes)('gets the definitions for %s', (type) => {
+    expect(paymentService.getDisplayDetailDefinitions(type)).toMatchSnapshot()
+  })
+
+  it('only uses keys prefixed with the payment type', () => {
+    for (const type of paymentTypes) {
+      const definitions = paymentService.getDisplayDetailDefinitions(type)
+      expect(definitions.length).toBeGreaterThan(0)
+      for (const { key } of definitions) {
+        expect(key.startsWith(`${type}_`)).toBe(true)
+      }
+    }
+  })
+
+  it('gets the definitions for all payment types without duplicate keys', () => {
+    const definitions = paymentService.getAllDisplayDetailDefinitions()
+    const keys = definitions.map(({ key }) => key)
+    expect(new Set(keys).size).toBe(keys.length)
+    expect(definitions).toHaveLength(
+      paymentTypes.flatMap((type) =>
+        paymentService.getDisplayDetailDefinitions(type),
+      ).length,
+    )
+    for (const type of paymentTypes) {
+      for (const definition of paymentService.getDisplayDetailDefinitions(
+        type,
+      )) {
+        expect(definitions).toContainEqual(definition)
+      }
+    }
+  })
+
+  it('does not offer the Stripe Checkout Session ID', () => {
+    expect(
+      paymentService
+        .getDisplayDetailDefinitions('STRIPE')
+        .map(({ key }) => key),
+    ).not.toContain('STRIPE_CHECKOUT_SESSION_ID')
   })
 })
 
@@ -977,7 +1103,7 @@ describe('getFormStorePaymentFromFormSubmissionPayment', () => {
   })
 
   describe('Stripe', () => {
-    it('returns status, payment intent id and charge id when completed', () => {
+    it('returns status, payment intent id and receipt number when completed', () => {
       expect(
         paymentService.getFormStorePaymentFromFormSubmissionPayment(
           stripeFormSubmissionPayment,
@@ -985,11 +1111,40 @@ describe('getFormStorePaymentFromFormSubmissionPayment', () => {
       ).toEqual({
         status: 'SUCCEEDED',
         providerTransactionId: 'pi_test_123',
-        providerReceiptNumber: 'ch_test_123',
+        providerReceiptNumber: '1234-5678',
       })
     })
 
-    it('returns status and checkout session id when not completed', () => {
+    it('omits the receipt number when Stripe has not sent a receipt', () => {
+      const paymentTransaction = stripeFormSubmissionPayment.paymentTransaction
+      const checkoutSession = paymentTransaction?.checkoutSession
+      if (!paymentTransaction || !checkoutSession?.payment_intent) {
+        throw new Error('Expected Stripe checkoutSession')
+      }
+      const formStorePayment =
+        paymentService.getFormStorePaymentFromFormSubmissionPayment({
+          ...stripeFormSubmissionPayment,
+          paymentTransaction: {
+            ...paymentTransaction,
+            checkoutSession: {
+              ...checkoutSession,
+              payment_intent: {
+                ...checkoutSession.payment_intent,
+                latest_charge: {
+                  ...checkoutSession.payment_intent.latest_charge,
+                  receipt_number: null,
+                },
+              },
+            },
+          },
+        })
+      expect(formStorePayment).toEqual({
+        status: 'SUCCEEDED',
+        providerTransactionId: 'pi_test_123',
+      })
+    })
+
+    it('returns only the status and does not expose the checkout session id when not completed', () => {
       expect(
         paymentService.getFormStorePaymentFromFormSubmissionPayment({
           ...stripeFormSubmissionPayment,
@@ -1002,7 +1157,6 @@ describe('getFormStorePaymentFromFormSubmissionPayment', () => {
         }),
       ).toEqual({
         status: 'PENDING',
-        providerTransactionId: 'cs_test_123',
       })
     })
   })

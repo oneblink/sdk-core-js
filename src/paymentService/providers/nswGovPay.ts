@@ -1,4 +1,4 @@
-import { SubmissionTypes } from '@oneblink/types'
+import { SubmissionEventTypes, SubmissionTypes } from '@oneblink/types'
 import {
   FormStorePayment,
   PaymentDisplayDetailsResult,
@@ -6,11 +6,29 @@ import {
   PaymentFailureDetail,
   PaymentProvider,
 } from '../types.js'
+import generateDisplayDetailDefinitions from '../generateDisplayDetailDefinitions.js'
 
 type NSWGovPayFormSubmissionPayment = Extract<
   SubmissionTypes.FormSubmissionPayment,
   { type: 'NSW_GOV_PAY' }
 >
+
+/** The order of the keys is the order the details are offered in. */
+const displayDetailLabels: Record<
+  SubmissionEventTypes.NSWGovPayPaymentDisplayDetailKey,
+  string
+> = {
+  NSW_GOV_PAY_COMPLETION_REFERENCE: 'Completion Reference',
+  NSW_GOV_PAY_PAYMENT_REFERENCE: 'Payment Reference',
+  NSW_GOV_PAY_BANK_REFERENCE: 'Bank Reference',
+  NSW_GOV_PAY_PAYMENT_METHOD: 'Payment Method',
+  NSW_GOV_PAY_BPAY_BILLER_CODE: 'BPay Biller Code',
+  NSW_GOV_PAY_CREDIT_CARD_NUMBER: 'Card Number',
+  NSW_GOV_PAY_AMOUNT: 'Amount',
+  NSW_GOV_PAY_SURCHARGE_AMOUNT: 'Surcharge Amount',
+  NSW_GOV_PAY_SURCHARGE_GST: 'Surcharge GST',
+  NSW_GOV_PAY_CREATED_DATE_TIME: 'Created Date Time',
+}
 
 function getFormStorePayment(
   formSubmissionPayment: NSWGovPayFormSubmissionPayment,
@@ -48,23 +66,23 @@ function getDisplayDetails(
     paymentDisplayDetails: [
       {
         key: 'NSW_GOV_PAY_COMPLETION_REFERENCE',
-        label: 'Completion Reference',
+        label: displayDetailLabels.NSW_GOV_PAY_COMPLETION_REFERENCE,
         value:
           paymentTransaction.agencyCompletionPayment.paymentCompletionReference,
       },
       {
         key: 'NSW_GOV_PAY_PAYMENT_REFERENCE',
-        label: 'Payment Reference',
+        label: displayDetailLabels.NSW_GOV_PAY_PAYMENT_REFERENCE,
         value: paymentTransaction.agencyCompletionPayment.paymentReference,
       },
       {
         key: 'NSW_GOV_PAY_BANK_REFERENCE',
-        label: 'Bank Reference',
+        label: displayDetailLabels.NSW_GOV_PAY_BANK_REFERENCE,
         value: paymentTransaction.agencyCompletionPayment.bankReference,
       },
       {
         key: 'NSW_GOV_PAY_PAYMENT_METHOD',
-        label: 'Payment Method',
+        label: displayDetailLabels.NSW_GOV_PAY_PAYMENT_METHOD,
         value: paymentTransaction.agencyCompletionPayment.paymentMethod,
       },
       ...(paymentTransaction.agencyCompletionPayment.paymentMethod === 'BPAY' &&
@@ -72,7 +90,7 @@ function getDisplayDetails(
         ? [
             {
               key: 'NSW_GOV_PAY_BPAY_BILLER_CODE' as const,
-              label: 'BPay Biller Code',
+              label: displayDetailLabels.NSW_GOV_PAY_BPAY_BILLER_CODE,
               value: paymentTransaction.agencyCompletionPayment.bPay.billerCode,
             },
           ]
@@ -81,33 +99,33 @@ function getDisplayDetails(
         ? [
             {
               key: 'NSW_GOV_PAY_CREDIT_CARD_NUMBER' as const,
-              label: 'Card Number',
+              label: displayDetailLabels.NSW_GOV_PAY_CREDIT_CARD_NUMBER,
               value: `xxxx xxxx xxxx ${paymentTransaction.agencyCompletionPayment.card?.last4Digits}`,
             },
           ]
         : []),
       {
         key: 'NSW_GOV_PAY_AMOUNT',
-        label: 'Amount',
+        label: displayDetailLabels.NSW_GOV_PAY_AMOUNT,
         value: amount.formatted,
       },
       {
         key: 'NSW_GOV_PAY_SURCHARGE_AMOUNT',
-        label: 'Surcharge Amount',
+        label: displayDetailLabels.NSW_GOV_PAY_SURCHARGE_AMOUNT,
         value: formatCurrency(
           paymentTransaction.agencyCompletionPayment.surcharge,
         ),
       },
       {
         key: 'NSW_GOV_PAY_SURCHARGE_GST',
-        label: 'Surcharge GST',
+        label: displayDetailLabels.NSW_GOV_PAY_SURCHARGE_GST,
         value: formatCurrency(
           paymentTransaction.agencyCompletionPayment.surchargeGst,
         ),
       },
       {
         key: 'NSW_GOV_PAY_CREATED_DATE_TIME',
-        label: 'Created Date Time',
+        label: displayDetailLabels.NSW_GOV_PAY_CREATED_DATE_TIME,
         value: formatDateTime(formSubmissionPayment.createdAt),
       },
     ],
@@ -121,6 +139,8 @@ function getFailureDetails(): PaymentFailureDetail[] {
 
 const nswGovPayPaymentProvider: PaymentProvider<NSWGovPayFormSubmissionPayment> =
   {
+    displayDetailDefinitions:
+      generateDisplayDetailDefinitions(displayDetailLabels),
     getFormStorePayment,
     getDisplayDetails,
     getFailureDetails,

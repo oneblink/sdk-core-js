@@ -1,4 +1,4 @@
-import { SubmissionTypes } from '@oneblink/types'
+import { SubmissionEventTypes, SubmissionTypes } from '@oneblink/types'
 import {
   FormStorePayment,
   PaymentDisplayDetailsResult,
@@ -6,11 +6,28 @@ import {
   PaymentFailureDetail,
   PaymentProvider,
 } from '../types.js'
+import generateDisplayDetailDefinitions from '../generateDisplayDetailDefinitions.js'
 
 type BPOINTFormSubmissionPayment = Extract<
   SubmissionTypes.FormSubmissionPayment,
   { type: 'BPOINT' }
 >
+
+/** The order of the keys is the order the details are offered in. */
+const displayDetailLabels: Record<
+  SubmissionEventTypes.BPointPaymentDisplayDetailKey,
+  string
+> = {
+  BPOINT_RECEIPT_NUMBER: 'Receipt Number',
+  BPOINT_CRN1: 'CRN 1',
+  BPOINT_CRN2: 'CRN 2',
+  BPOINT_CRN3: 'CRN 3',
+  BPOINT_BILLER_CODE: 'Biller Code',
+  BPOINT_CREDIT_CARD_MASK: 'Card Number',
+  BPOINT_AMOUNT: 'Amount',
+  BPOINT_SURCHARGE_AMOUNT: 'Surcharge Amount',
+  BPOINT_PROCESSED_DATE_TIME: 'Processed Date Time',
+}
 
 function getFormStorePayment(
   formSubmissionPayment: BPOINTFormSubmissionPayment,
@@ -45,47 +62,47 @@ function getDisplayDetails(
     paymentDisplayDetails: [
       {
         key: 'BPOINT_RECEIPT_NUMBER',
-        label: 'Receipt Number',
+        label: displayDetailLabels.BPOINT_RECEIPT_NUMBER,
         value: paymentTransaction.ReceiptNumber,
       },
       {
         key: 'BPOINT_CRN1',
-        label: 'CRN 1',
+        label: displayDetailLabels.BPOINT_CRN1,
         value: paymentTransaction.Crn1,
       },
       {
         key: 'BPOINT_CRN2',
-        label: 'CRN 2',
+        label: displayDetailLabels.BPOINT_CRN2,
         value: paymentTransaction.Crn2,
       },
       {
         key: 'BPOINT_CRN3',
-        label: 'CRN 3',
+        label: displayDetailLabels.BPOINT_CRN3,
         value: paymentTransaction.Crn3,
       },
       {
         key: 'BPOINT_BILLER_CODE',
-        label: 'Biller Code',
+        label: displayDetailLabels.BPOINT_BILLER_CODE,
         value: paymentTransaction.BillerCode,
       },
       {
         key: 'BPOINT_CREDIT_CARD_MASK',
-        label: 'Card Number',
+        label: displayDetailLabels.BPOINT_CREDIT_CARD_MASK,
         value: paymentTransaction.CardDetails.MaskedCardNumber,
       },
       {
         key: 'BPOINT_AMOUNT',
-        label: 'Amount',
+        label: displayDetailLabels.BPOINT_AMOUNT,
         value: amount.formatted,
       },
       {
         key: 'BPOINT_SURCHARGE_AMOUNT',
-        label: 'Surcharge Amount',
+        label: displayDetailLabels.BPOINT_SURCHARGE_AMOUNT,
         value: formatCurrency(paymentTransaction.AmountSurcharge / 100),
       },
       {
         key: 'BPOINT_PROCESSED_DATE_TIME',
-        label: 'Processed Date Time',
+        label: displayDetailLabels.BPOINT_PROCESSED_DATE_TIME,
         value: formatDateTime(paymentTransaction.ProcessedDateTime),
       },
     ],
@@ -119,6 +136,8 @@ function getFailureDetails(
 }
 
 const bpointPaymentProvider: PaymentProvider<BPOINTFormSubmissionPayment> = {
+  displayDetailDefinitions:
+    generateDisplayDetailDefinitions(displayDetailLabels),
   getFormStorePayment,
   getDisplayDetails,
   getFailureDetails,

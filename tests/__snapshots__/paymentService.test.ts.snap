@@ -1,5 +1,186 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`getDisplayDetailDefinitions > gets the definitions for BPOINT 1`] = `
+[
+  {
+    "key": "BPOINT_RECEIPT_NUMBER",
+    "label": "Receipt Number",
+  },
+  {
+    "key": "BPOINT_CRN1",
+    "label": "CRN 1",
+  },
+  {
+    "key": "BPOINT_CRN2",
+    "label": "CRN 2",
+  },
+  {
+    "key": "BPOINT_CRN3",
+    "label": "CRN 3",
+  },
+  {
+    "key": "BPOINT_BILLER_CODE",
+    "label": "Biller Code",
+  },
+  {
+    "key": "BPOINT_CREDIT_CARD_MASK",
+    "label": "Card Number",
+  },
+  {
+    "key": "BPOINT_AMOUNT",
+    "label": "Amount",
+  },
+  {
+    "key": "BPOINT_SURCHARGE_AMOUNT",
+    "label": "Surcharge Amount",
+  },
+  {
+    "key": "BPOINT_PROCESSED_DATE_TIME",
+    "label": "Processed Date Time",
+  },
+]
+`;
+
+exports[`getDisplayDetailDefinitions > gets the definitions for CP_PAY 1`] = `
+[
+  {
+    "key": "CP_PAY_TRANSACTION_ID",
+    "label": "Transaction Id",
+  },
+  {
+    "key": "CP_PAY_ORDER_NUMBER",
+    "label": "Order Number",
+  },
+  {
+    "key": "CP_PAY_PAYMENT_TYPE",
+    "label": "Payment Type",
+  },
+  {
+    "key": "CP_PAY_CREDIT_CARD_MASK",
+    "label": "Card Number",
+  },
+  {
+    "key": "CP_PAY_AMOUNT",
+    "label": "Amount",
+  },
+  {
+    "key": "CP_PAY_CREATED_DATE_TIME",
+    "label": "Created At",
+  },
+]
+`;
+
+exports[`getDisplayDetailDefinitions > gets the definitions for NSW_GOV_PAY 1`] = `
+[
+  {
+    "key": "NSW_GOV_PAY_COMPLETION_REFERENCE",
+    "label": "Completion Reference",
+  },
+  {
+    "key": "NSW_GOV_PAY_PAYMENT_REFERENCE",
+    "label": "Payment Reference",
+  },
+  {
+    "key": "NSW_GOV_PAY_BANK_REFERENCE",
+    "label": "Bank Reference",
+  },
+  {
+    "key": "NSW_GOV_PAY_PAYMENT_METHOD",
+    "label": "Payment Method",
+  },
+  {
+    "key": "NSW_GOV_PAY_BPAY_BILLER_CODE",
+    "label": "BPay Biller Code",
+  },
+  {
+    "key": "NSW_GOV_PAY_CREDIT_CARD_NUMBER",
+    "label": "Card Number",
+  },
+  {
+    "key": "NSW_GOV_PAY_AMOUNT",
+    "label": "Amount",
+  },
+  {
+    "key": "NSW_GOV_PAY_SURCHARGE_AMOUNT",
+    "label": "Surcharge Amount",
+  },
+  {
+    "key": "NSW_GOV_PAY_SURCHARGE_GST",
+    "label": "Surcharge GST",
+  },
+  {
+    "key": "NSW_GOV_PAY_CREATED_DATE_TIME",
+    "label": "Created Date Time",
+  },
+]
+`;
+
+exports[`getDisplayDetailDefinitions > gets the definitions for STRIPE 1`] = `
+[
+  {
+    "key": "STRIPE_PAYMENT_INTENT_ID",
+    "label": "Payment Intent ID",
+  },
+  {
+    "key": "STRIPE_RECEIPT_NUMBER",
+    "label": "Receipt Number",
+  },
+  {
+    "key": "STRIPE_CUSTOMER_EMAIL",
+    "label": "Customer Email",
+  },
+  {
+    "key": "STRIPE_CARD_BRAND",
+    "label": "Card Brand",
+  },
+  {
+    "key": "STRIPE_CREDIT_CARD_MASK",
+    "label": "Card Number",
+  },
+  {
+    "key": "STRIPE_AMOUNT",
+    "label": "Amount",
+  },
+  {
+    "key": "STRIPE_CREATED_DATE_TIME",
+    "label": "Created Date Time",
+  },
+  {
+    "key": "STRIPE_CHARGED_DATE_TIME",
+    "label": "Charged Date Time",
+  },
+]
+`;
+
+exports[`getDisplayDetailDefinitions > gets the definitions for WESTPAC_QUICK_STREAM 1`] = `
+[
+  {
+    "key": "WESTPAC_QUICK_STREAM_RECEIPT_NUMBER",
+    "label": "Receipt Number",
+  },
+  {
+    "key": "WESTPAC_QUICK_STREAM_PAYMENT_REFERENCE_NUMBER",
+    "label": "Payment Reference",
+  },
+  {
+    "key": "WESTPAC_QUICK_STREAM_CUSTOMER_REFERENCE_NUMBER",
+    "label": "Customer Reference Number",
+  },
+  {
+    "key": "WESTPAC_QUICK_STREAM_AMOUNT",
+    "label": "Amount",
+  },
+  {
+    "key": "WESTPAC_QUICK_STREAM_SURCHARGE_AMOUNT",
+    "label": "Surcharge Amount",
+  },
+  {
+    "key": "WESTPAC_QUICK_STREAM_SETTLEMENT_DATE",
+    "label": "Settlement Date",
+  },
+]
+`;
+
 exports[`getDisplayDetailsFromFormSubmissionPayment > Bpoint > gets the correct details 1`] = `
 {
   "amount": {
@@ -202,14 +383,14 @@ exports[`getDisplayDetailsFromFormSubmissionPayment > Stripe > gets the correct 
   },
   "paymentDisplayDetails": [
     {
-      "key": "STRIPE_CHECKOUT_SESSION_ID",
-      "label": "Checkout Session ID",
-      "value": "cs_test_123",
-    },
-    {
       "key": "STRIPE_PAYMENT_INTENT_ID",
       "label": "Payment Intent ID",
       "value": "pi_test_123",
+    },
+    {
+      "key": "STRIPE_RECEIPT_NUMBER",
+      "label": "Receipt Number",
+      "value": "1234-5678",
     },
     {
       "key": "STRIPE_CUSTOMER_EMAIL",
@@ -234,6 +415,11 @@ exports[`getDisplayDetailsFromFormSubmissionPayment > Stripe > gets the correct 
     {
       "key": "STRIPE_CREATED_DATE_TIME",
       "label": "Created Date Time",
+      "value": "11/09/2024 12:00:00 PM",
+    },
+    {
+      "key": "STRIPE_CHARGED_DATE_TIME",
+      "label": "Charged Date Time",
       "value": "11/09/2024 12:00:00 PM",
     },
   ],

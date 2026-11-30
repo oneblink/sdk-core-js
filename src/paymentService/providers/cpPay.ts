@@ -1,4 +1,4 @@
-import { SubmissionTypes } from '@oneblink/types'
+import { SubmissionEventTypes, SubmissionTypes } from '@oneblink/types'
 import {
   FormStorePayment,
   PaymentDisplayDetail,
@@ -7,11 +7,25 @@ import {
   PaymentFailureDetail,
   PaymentProvider,
 } from '../types.js'
+import generateDisplayDetailDefinitions from '../generateDisplayDetailDefinitions.js'
 
 type CPPayFormSubmissionPayment = Extract<
   SubmissionTypes.FormSubmissionPayment,
   { type: 'CP_PAY' }
 >
+
+/** The order of the keys is the order the details are offered in. */
+const displayDetailLabels: Record<
+  SubmissionEventTypes.CPPayPaymentDisplayDetailKey,
+  string
+> = {
+  CP_PAY_TRANSACTION_ID: 'Transaction Id',
+  CP_PAY_ORDER_NUMBER: 'Order Number',
+  CP_PAY_PAYMENT_TYPE: 'Payment Type',
+  CP_PAY_CREDIT_CARD_MASK: 'Card Number',
+  CP_PAY_AMOUNT: 'Amount',
+  CP_PAY_CREATED_DATE_TIME: 'Created At',
+}
 
 function getFormStorePayment(
   formSubmissionPayment: CPPayFormSubmissionPayment,
@@ -103,40 +117,40 @@ function getDisplayDetails(
   if (transactionId) {
     paymentDisplayDetails.push({
       key: 'CP_PAY_TRANSACTION_ID',
-      label: 'Transaction Id',
+      label: displayDetailLabels.CP_PAY_TRANSACTION_ID,
       value: transactionId,
     })
   }
   if (orderNumber) {
     paymentDisplayDetails.push({
       key: 'CP_PAY_ORDER_NUMBER',
-      label: 'Order Number',
+      label: displayDetailLabels.CP_PAY_ORDER_NUMBER,
       value: orderNumber,
     })
   }
   if (paymentType) {
     paymentDisplayDetails.push({
       key: 'CP_PAY_PAYMENT_TYPE',
-      label: 'Payment Type',
+      label: displayDetailLabels.CP_PAY_PAYMENT_TYPE,
       value: paymentType,
     })
   }
   if (creditCardMask) {
     paymentDisplayDetails.push({
       key: 'CP_PAY_CREDIT_CARD_MASK',
-      label: 'Card Number',
+      label: displayDetailLabels.CP_PAY_CREDIT_CARD_MASK,
       value: creditCardMask,
     })
   }
   paymentDisplayDetails.push({
     key: 'CP_PAY_AMOUNT',
-    label: 'Amount',
+    label: displayDetailLabels.CP_PAY_AMOUNT,
     value: amount.formatted,
   })
   if (createdDateTime) {
     paymentDisplayDetails.push({
       key: 'CP_PAY_CREATED_DATE_TIME',
-      label: 'Created At',
+      label: displayDetailLabels.CP_PAY_CREATED_DATE_TIME,
       value: formatDateTime(createdDateTime),
     })
   }
@@ -186,6 +200,8 @@ function getFailureDetails(
 }
 
 const cpPayPaymentProvider: PaymentProvider<CPPayFormSubmissionPayment> = {
+  displayDetailDefinitions:
+    generateDisplayDetailDefinitions(displayDetailLabels),
   getFormStorePayment,
   getDisplayDetails,
   getFailureDetails,

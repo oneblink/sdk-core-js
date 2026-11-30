@@ -18,6 +18,17 @@ const paymentProvidersMap: Record<
 }
 
 /**
+ * Resolve every pure payment provider implementation.
+ *
+ * @returns
+ */
+export function getAllPaymentProviders(): Array<
+  PaymentProvider<SubmissionTypes.FormSubmissionPayment>
+> {
+  return Object.values(paymentProvidersMap)
+}
+
+/**
  * Resolve the pure payment provider implementation for a payment type.
  *
  * @param type
