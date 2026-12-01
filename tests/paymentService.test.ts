@@ -657,6 +657,7 @@ describe('getDisplayDetailsFromFormSubmissionPayment', () => {
       )
       expect(details?.paymentDisplayDetails.map(({ key }) => key)).toEqual([
         'STRIPE_PAYMENT_INTENT_ID',
+        'STRIPE_CHARGE_ID',
         'STRIPE_RECEIPT_NUMBER',
         'STRIPE_AMOUNT',
         'STRIPE_CREATED_DATE_TIME',
@@ -1115,7 +1116,7 @@ describe('getFormStorePaymentFromFormSubmissionPayment', () => {
       })
     })
 
-    it('omits the receipt number when Stripe has not sent a receipt', () => {
+    it('uses the charge id as the receipt number when Stripe has not sent a receipt', () => {
       const paymentTransaction = stripeFormSubmissionPayment.paymentTransaction
       const checkoutSession = paymentTransaction?.checkoutSession
       if (!paymentTransaction || !checkoutSession?.payment_intent) {
@@ -1141,6 +1142,7 @@ describe('getFormStorePaymentFromFormSubmissionPayment', () => {
       expect(formStorePayment).toEqual({
         status: 'SUCCEEDED',
         providerTransactionId: 'pi_test_123',
+        providerReceiptNumber: 'ch_test_123',
       })
     })
 

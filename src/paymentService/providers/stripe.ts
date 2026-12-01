@@ -20,6 +20,7 @@ const displayDetailLabels: Record<
   string
 > = {
   STRIPE_PAYMENT_INTENT_ID: 'Payment Intent ID',
+  STRIPE_CHARGE_ID: 'Charge ID',
   STRIPE_RECEIPT_NUMBER: 'Receipt Number',
   STRIPE_CUSTOMER_EMAIL: 'Customer Email',
   STRIPE_CARD_BRAND: 'Card Brand',
@@ -38,8 +39,11 @@ function getFormStorePayment(
   // payment has no PaymentIntent until the customer submits it.
   const providerTransactionId = paymentIntent?.id
   // The receipt number is only set once Stripe has sent a receipt, so it can be
-  // missing for a payment that has just completed
-  const providerReceiptNumber = paymentIntent?.latest_charge?.receipt_number
+  // missing for a payment that has just completed. The Charge ID is used in its
+  // place so there is always a reference to the payment once it is charged.
+  const providerReceiptNumber =
+    paymentIntent?.latest_charge?.receipt_number ||
+    paymentIntent?.latest_charge?.id
 
   return {
     status: formSubmissionPayment.status,
@@ -73,6 +77,11 @@ function getDisplayDetails(
       key: 'STRIPE_PAYMENT_INTENT_ID',
       label: displayDetailLabels.STRIPE_PAYMENT_INTENT_ID,
       value: paymentIntent.id,
+    },
+    {
+      key: 'STRIPE_CHARGE_ID',
+      label: displayDetailLabels.STRIPE_CHARGE_ID,
+      value: paymentIntent.latest_charge.id,
     },
   ]
   if (receiptNumber) {
