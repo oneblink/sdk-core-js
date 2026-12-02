@@ -11,7 +11,7 @@
 <li><a href="../modules/FormTypes.html">FormTypes</a></li>
 <li><a href="" aria-current="page">HtmlElement</a></li></ul>
 <h1>Type Alias HtmlElement</h1></div>
-<div class="tsd-signature"><span class="tsd-kind-type-alias">HtmlElement</span><span class="tsd-signature-symbol">:</span> <a href="FormTypes.FormElementBase.html" class="tsd-signature-type tsd-kind-type-alias">FormElementBase</a> <span class="tsd-signature-symbol">&amp;</span> <span class="tsd-signature-symbol">{</span> <span class="tsd-kind-property">defaultValue</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span> <span class="tsd-kind-property">type</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">&quot;html&quot;</span> <span class="tsd-signature-symbol">}</span></div>
+<div class="tsd-signature"><span class="tsd-kind-type-alias">HtmlElement</span><span class="tsd-signature-symbol">:</span> <a href="FormTypes.FormElementBase.html" class="tsd-signature-type tsd-kind-type-alias">FormElementBase</a> <span class="tsd-signature-symbol">&amp;</span> <span class="tsd-signature-symbol">{</span><br/>    <span class="tsd-kind-property">defaultValue</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <span class="tsd-kind-property">screenReaderAlert</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <span class="tsd-kind-property">type</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">&quot;html&quot;</span><span class="tsd-signature-symbol">;</span><br/><span class="tsd-signature-symbol">}</span></div>
 <div class="tsd-comment tsd-typography"><p>An element to display information to the user. Also know as the &quot;Information
 Form Element&quot;.</p>
 <p>The HTML to display should be the value of the <code>defaultValue</code> property.</p>
@@ -32,9 +32,14 @@ following syntax: <code>{ELEMENT:elementName}</code>. The <code>elementName</cod
 match the <code>name</code> property of an element on the form.</p>
 </div></li>
 <li class="tsd-parameter">
+<h5><code class="tsd-tag">Optional</code><span class="tsd-kind-property">screenReaderAlert</span><span class="tsd-signature-symbol">?: </span><span class="tsd-signature-type">boolean</span></h5>
+<div class="tsd-comment tsd-typography"><p>When <code>true</code>, the information content will be announced to screen readers as
+an alert.</p>
+</div></li>
+<li class="tsd-parameter">
 <h5><span class="tsd-kind-property">type</span><span class="tsd-signature-symbol">: </span><span class="tsd-signature-type">&quot;html&quot;</span></h5></li></ul></div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/@oneblink/types/typescript/forms.d.ts:789</li></ul></aside></div>
+<li>Defined in node_modules/@oneblink/types/typescript/forms.d.ts:820</li></ul></aside></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">

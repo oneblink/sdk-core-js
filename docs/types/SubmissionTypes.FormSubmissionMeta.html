@@ -11,13 +11,19 @@
 <li><a href="../modules/SubmissionTypes.html">SubmissionTypes</a></li>
 <li><a href="" aria-current="page">FormSubmissionMeta</a></li></ul>
 <h1>Type Alias FormSubmissionMeta</h1></div>
-<div class="tsd-signature"><span class="tsd-kind-type-alias">FormSubmissionMeta</span><span class="tsd-signature-symbol">:</span> <a href="SubmissionTypes.NewFormSubmissionMeta.html" class="tsd-signature-type tsd-kind-type-alias">NewFormSubmissionMeta</a> <span class="tsd-signature-symbol">&amp;</span> <span class="tsd-signature-symbol">{</span><br/>    <span class="tsd-kind-property">formName</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <span class="tsd-kind-property">submissionTitle</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <span class="tsd-kind-property">validationResult</span><span class="tsd-signature-symbol">?:</span><br/>        <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-symbol">{</span> <span class="tsd-kind-property">error</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span> <span class="tsd-kind-property">isInvalid</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">true</span> <span class="tsd-signature-symbol">}</span><br/>        <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-symbol">{</span> <span class="tsd-kind-property">isInvalid</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">false</span> <span class="tsd-signature-symbol">}</span><span class="tsd-signature-symbol">;</span><br/><span class="tsd-signature-symbol">}</span></div>
+<div class="tsd-signature"><span class="tsd-kind-type-alias">FormSubmissionMeta</span><span class="tsd-signature-symbol">:</span> <a href="SubmissionTypes.NewFormSubmissionMeta.html" class="tsd-signature-type tsd-kind-type-alias">NewFormSubmissionMeta</a> <span class="tsd-signature-symbol">&amp;</span> <span class="tsd-signature-symbol">{</span><br/>    <span class="tsd-kind-property">formName</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <span class="tsd-kind-property">lastEdit</span><span class="tsd-signature-symbol">?:</span> <a href="SubmissionTypes.FormSubmissionMetaEdit.html" class="tsd-signature-type tsd-kind-type-alias">FormSubmissionMetaEdit</a><span class="tsd-signature-symbol">;</span><br/>    <span class="tsd-kind-property">submissionTitle</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <span class="tsd-kind-property">validationResult</span><span class="tsd-signature-symbol">?:</span><br/>        <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-symbol">{</span> <span class="tsd-kind-property">error</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span> <span class="tsd-kind-property">isInvalid</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">true</span> <span class="tsd-signature-symbol">}</span><br/>        <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-symbol">{</span> <span class="tsd-kind-property">isInvalid</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">false</span> <span class="tsd-signature-symbol">}</span><span class="tsd-signature-symbol">;</span><br/><span class="tsd-signature-symbol">}</span></div>
 <div class="tsd-type-declaration">
 <h4>Type Declaration</h4>
 <ul class="tsd-parameters">
 <li class="tsd-parameter">
 <h5><code class="tsd-tag">Optional</code><span class="tsd-kind-property">formName</span><span class="tsd-signature-symbol">?: </span><span class="tsd-signature-type">string</span></h5>
 <div class="tsd-comment tsd-typography"><p>The name of the form that was submitted</p>
+</div></li>
+<li class="tsd-parameter">
+<h5><code class="tsd-tag">Optional</code><span class="tsd-kind-property">lastEdit</span><span class="tsd-signature-symbol">?: </span><a href="SubmissionTypes.FormSubmissionMetaEdit.html" class="tsd-signature-type tsd-kind-type-alias">FormSubmissionMetaEdit</a></h5>
+<div class="tsd-comment tsd-typography"><p>The most recent <a href="SubmissionTypes.FormSubmissionMetaEdit.html" class="tsd-kind-type-alias">FormSubmissionMetaEdit</a> for this submission. Omitted
+when the submission has never been edited. Presence of this property
+indicates there is more than one version of the submission.</p>
 </div></li>
 <li class="tsd-parameter">
 <h5><code class="tsd-tag">Optional</code><span class="tsd-kind-property">submissionTitle</span><span class="tsd-signature-symbol">?: </span><span class="tsd-signature-type">string</span></h5>
@@ -28,7 +34,7 @@
 <div class="tsd-comment tsd-typography"><p>Information to determine if the form submission was valid or not</p>
 </div></li></ul></div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/@oneblink/types/typescript/submissions.d.ts:160</li></ul></aside></div>
+<li>Defined in node_modules/@oneblink/types/typescript/submissions.d.ts:161</li></ul></aside></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
