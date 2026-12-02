@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [10.4.0] - 2026-12-02
+
 ### Added
 
 - Stripe support to `paymentService` display details and form store payment
